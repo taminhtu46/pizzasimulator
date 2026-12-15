@@ -56,6 +56,7 @@ function handleZipDownload(req: IncomingMessage, res: ServerResponse, next: () =
 
 export default defineConfig(() => {
   return {
+    base: '/pizzasimulator/',
     plugins: [
       react(),
       tailwindcss(),
@@ -80,8 +81,12 @@ export default defineConfig(() => {
           }
           const distDir = path.resolve(__dirname, 'dist');
           const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
+          const distAssets = path.resolve(distDir, 'dist' in process.env ? '' : 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+            fs.cpSync(srcAssets, path.resolve(distDir, 'pizzasimulator/src/assets'), {
+              recursive: true,
+              force: true,
+            });
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
         },
