@@ -1,0 +1,6 @@
+{
+  "name": "PizzaFlow 3D — Shop Manager RPG",
+  "description": "Game quản lý tiệm pizza Lò Than 3D kết hợp nhập vai cốt truyện, vận hành bếp, nhân sự, kho FIFO và mở rộng chi nhánh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

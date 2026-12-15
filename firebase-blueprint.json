@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Google-authenticated player account metadata",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID"
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified Google account email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name"
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional Google avatar URL"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account first sign-in timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last sign-in or profile sync timestamp"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "GameSaveSlot": {
+      "title": "GameSaveSlot",
+      "description": "Per-user structured cloud save slot (slot0, slot1, slot2)",
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "type": "string",
+          "description": "Slot identifier: slot0, slot1, or slot2"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "day": {
+          "type": "integer",
+          "description": "Current shop day"
+        },
+        "chapter": {
+          "type": "integer",
+          "description": "Current story chapter (1-5)"
+        },
+        "gold": {
+          "type": "number",
+          "description": "Current cash balance"
+        },
+        "saveData": {
+          "type": "object",
+          "description": "Structured PersistentData map (native Firestore types, no JSON stringification)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last cloud save timestamp"
+        }
+      },
+      "required": ["slotId", "ownerUid", "day", "chapter", "gold", "saveData", "updatedAt"]
+    }
+  },
+  "firestore": [
+    {
+      "path": "/users/{userId}",
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private user profile document keyed by Firebase Auth UID"
+    },
+    {
+      "path": "/users/{userId}/saves/{slotId}",
+      "schema": { "$ref": "GameSaveSlot" },
+      "description": "Private save slots (slot0..slot2) scoped under each authenticated user"
+    }
+  ]
+}

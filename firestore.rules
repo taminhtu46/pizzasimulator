@@ -1,0 +1,83 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(userId, data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid.size() > 0
+        && data.uid.size() <= 128
+        && data.email is string
+        && data.email.size() > 0
+        && data.email.size() <= 200
+        && data.displayName is string
+        && data.displayName.size() <= 120
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 600))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSaveSlot(userId, slotId, data) {
+      return slotId in ['slot0', 'slot1', 'slot2']
+        && data.keys().hasAll(['slotId', 'ownerUid', 'day', 'chapter', 'gold', 'saveData', 'updatedAt'])
+        && data.keys().hasOnly(['slotId', 'ownerUid', 'day', 'chapter', 'gold', 'saveData', 'updatedAt'])
+        && data.slotId is string
+        && data.slotId == slotId
+        && data.ownerUid is string
+        && data.ownerUid == userId
+        && data.day is int
+        && data.day >= 1
+        && data.day <= 9999
+        && data.chapter is int
+        && data.chapter >= 1
+        && data.chapter <= 10
+        && data.gold is number
+        && data.gold >= -1000000
+        && data.gold <= 100000000
+        && data.saveData is map
+        && data.saveData.size() > 0
+        && data.saveData.size() <= 120
+        && data.updatedAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidUserProfile(userId, request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidUserProfile(userId, request.resource.data)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+
+      match /saves/{slotId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidSaveSlot(userId, slotId, request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidSaveSlot(userId, slotId, request.resource.data)
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.slotId == resource.data.slotId;
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
